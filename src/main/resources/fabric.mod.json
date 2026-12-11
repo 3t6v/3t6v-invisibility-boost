@@ -6,7 +6,14 @@
   "description": "Adds three extra invisibility effect particles per tick. Other potion effects are unchanged.",
   "authors": ["3t6v"],
   "environment": "client",
-  "entrypoints": {},
+  "entrypoints": {
+  "main": [
+    "com.threet6v.invisibility.InvisibilityBoost"
+  ],
+  "client": [
+    "com.threet6v.invisibility.InvisibilityBoostClient"
+  ]
+},
   "mixins": ["3t6v-invisibility-boost.mixins.json"],
   "depends": {
     "fabricloader": ">=0.18.0",
