@@ -1,8 +1,11 @@
+
 package com.threet6v.invisibility.mixin;
 
+import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.particle.TintedParticleEffect;
 import net.minecraft.world.World;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -17,21 +20,29 @@ public abstract class LivingEntityMixin {
     @Inject(method = "tick", at = @At("TAIL"))
     private void three6v$boostInvisibilityParticles(CallbackInfo ci) {
         LivingEntity entity = (LivingEntity) (Object) this;
-        World world = entity.getWorld();
+        World world = entity.getEntityWorld();
 
-        if (!world.isClient || !entity.isAlive() || !entity.hasStatusEffect(StatusEffects.INVISIBILITY)) {
+        if (!world.isClient() || !entity.isAlive()
+                || !entity.hasStatusEffect(StatusEffects.INVISIBILITY)) {
             return;
         }
 
-        double red = ((INVISIBILITY_COLOR >> 16) & 0xFF) / 255.0;
-        double green = ((INVISIBILITY_COLOR >> 8) & 0xFF) / 255.0;
-        double blue = (INVISIBILITY_COLOR & 0xFF) / 255.0;
+        if (!(world instanceof ClientWorld clientWorld)) {
+            return;
+        }
+
+        TintedParticleEffect particle =
+                TintedParticleEffect.create(ParticleTypes.ENTITY_EFFECT, INVISIBILITY_COLOR);
 
         for (int i = 0; i < THREE_T6V_EXTRA_PARTICLES; i++) {
-            double x = entity.getX() + (entity.getRandom().nextDouble() - 0.5) * entity.getWidth();
-            double y = entity.getY() + entity.getRandom().nextDouble() * entity.getHeight();
-            double z = entity.getZ() + (entity.getRandom().nextDouble() - 0.5) * entity.getWidth();
-            world.addParticle(ParticleTypes.ENTITY_EFFECT, x, y, z, red, green, blue);
+            double x = entity.getX()
+                    + (entity.getRandom().nextDouble() - 0.5) * entity.getWidth();
+            double y = entity.getY()
+                    + entity.getRandom().nextDouble() * entity.getHeight();
+            double z = entity.getZ()
+                    + (entity.getRandom().nextDouble() - 0.5) * entity.getWidth();
+
+            clientWorld.addParticleClient(particle, x, y, z, 0, 0, 0);
         }
     }
 }
