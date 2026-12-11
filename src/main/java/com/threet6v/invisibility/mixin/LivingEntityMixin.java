@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin {
-    private static final int EXTRA_PARTICLES = 3;
+    private static final int EXTRA_PARTICLES = 1;
 
     @Inject(method = "tick", at = @At("TAIL"))
     private void three6v$boostInvisibilityParticles(CallbackInfo ci) {
