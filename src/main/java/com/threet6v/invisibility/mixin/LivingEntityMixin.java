@@ -2,9 +2,11 @@
 package com.threet6v.invisibility.mixin;
 
 import com.threet6v.invisibility.InvisibilityBoost;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.world.World;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -13,6 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin {
+
     private static final int EXTRA_PARTICLES = 1;
 
     @Inject(method = "tick", at = @At("TAIL"))
@@ -20,8 +23,13 @@ public abstract class LivingEntityMixin {
         LivingEntity entity = (LivingEntity) (Object) this;
         World world = entity.getEntityWorld();
 
-        if (!world.isClient() || !entity.isAlive()
-                || !entity.hasStatusEffect(StatusEffects.INVISIBILITY)) {
+        MinecraftClient client = MinecraftClient.getInstance();
+
+        if (!world.isClient()
+                || !entity.isAlive()
+                || !entity.hasStatusEffect(StatusEffects.INVISIBILITY)
+                || !(entity instanceof PlayerEntity)
+                || entity == client.player) {
             return;
         }
 
